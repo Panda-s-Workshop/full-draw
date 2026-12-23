@@ -31,8 +31,8 @@ public final class ShotFeedback {
         if (mc.player == null) return;
         var config = com.panda.fulldraw.FullDrawClientConfig.get();
         if (config.hitSounds()) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HIT_TICK.get(), result.precision() ? 1.1F : 1.6F, 0.45F));
-            if (result.precision()) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.PRECISION_HIT.get(), 1.0F, 0.9F));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HIT_TICK.holder(), result.precision() ? 1.1F : 1.6F, 0.45F));
+            if (result.precision()) mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.PRECISION_HIT.holder(), 1.0F, 0.9F));
         }
         lastHitTick = mc.player.level().getGameTime();
         lastHitPrecise = result.precision();

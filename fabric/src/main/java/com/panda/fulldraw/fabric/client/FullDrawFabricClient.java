@@ -13,17 +13,23 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /** The Fabric client entry point: hands the common client registrations to Fabric API's registries and events. */
 public final class FullDrawFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        net.minecraft.client.gui.screens.MenuScreens.register(com.panda.fulldraw.registry.ModMenus.FLETCHING.get(), com.panda.fulldraw.client.FletchingScreen::new);
+        // vanilla's client registries, which Fabric API keeps open: a screen or a renderer goes by its menu's or entity's id
+        net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<com.panda.fulldraw.fletching.FletchingMenu, com.panda.fulldraw.client.FletchingScreen> fletching =
+                com.panda.fulldraw.client.FletchingScreen::new;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, com.panda.fulldraw.registry.ModMenus.FLETCHING.getId(), fletching);
         var renderers = new com.panda.fulldraw.client.ClientSinks.Renderers() {
             @Override
             public <E extends net.minecraft.world.entity.Entity> void register(net.minecraft.world.entity.EntityType<? extends E> type,
                                                                                net.minecraft.client.renderer.entity.EntityRendererProvider<E> provider) {
-                net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type, provider);
+                Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
             }
         };
         com.panda.fulldraw.client.FullDrawArrowRenderer.register(renderers);
@@ -41,11 +47,10 @@ public final class FullDrawFabricClient implements ClientModInitializer {
                 net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(layer, definition::get));
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> DevExit.onClientStopping());
         com.panda.fulldraw.FullDrawClientConfig.use(FabricClientConfig.load());
-        // Fabric API has no hook for item model properties; vanilla's registry is open until the models load
-        net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
-                .put(com.panda.fulldraw.FullDrawMod.id("magazine"), com.panda.fulldraw.client.MagazineShots.MAP_CODEC);
-        net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
-                .put(com.panda.fulldraw.FullDrawMod.id("draw"), com.panda.fulldraw.client.DrawProgress.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, com.panda.fulldraw.FullDrawMod.id("magazine"),
+                com.panda.fulldraw.client.MagazineShots.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, com.panda.fulldraw.FullDrawMod.id("draw"),
+                com.panda.fulldraw.client.DrawProgress.MAP_CODEC);
         FullDrawNetwork.toServer = payload -> {
             if (ClientPlayNetworking.canSend(payload.type())) ClientPlayNetworking.send(payload);
         };

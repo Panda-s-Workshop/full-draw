@@ -24,7 +24,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +77,7 @@ public class GaleHarrier extends Mob implements Enemy {
         this.xpReward = 8;
         setNoGravity(true);
         // it steers itself every tick; vanilla's look control would only turn the head away from where it flies
-        this.lookControl = new LookControl(this) {
+        this.lookControl = new StandardLookControl(this) {
             @Override
             public void tick() {
             }
@@ -430,7 +430,7 @@ public class GaleHarrier extends Mob implements Enemy {
     }
 
     @Override
-    protected void checkFallDamage(double ya, boolean onGround, BlockState onState, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState onState, BlockPos pos) {
     }
 
     @Override

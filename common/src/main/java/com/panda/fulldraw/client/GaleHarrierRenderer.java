@@ -114,7 +114,7 @@ public final class GaleHarrierRenderer extends MobRenderer<GaleHarrier, GaleHarr
         public void setupAnim(State s) {
             super.setupAnim(s);
             float t = s.ageInTicks;
-            body.xRot = Mth.clamp(s.pitch, -60.0F, 80.0F) * Mth.DEG_TO_RAD;
+            body.xRot = Math.clamp(s.pitch, -60.0F, 80.0F) * Mth.DEG_TO_RAD;
             float beat, tipBeat, droop;
             switch (s.phase) {
                 case CLIMB -> {

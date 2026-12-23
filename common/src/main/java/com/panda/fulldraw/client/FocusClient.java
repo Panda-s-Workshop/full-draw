@@ -63,9 +63,9 @@ public final class FocusClient {
         if (!com.panda.fulldraw.FullDrawClientConfig.get().drawSounds()) return;
         if (event == Breath.Event.INHALE && now - lastInhale >= Focus.INHALE_SOUND_GAP) {
             lastInhale = now;
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.INHALE.get(), 1.0F, 0.6F));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.INHALE.holder(), 1.0F, 0.6F));
         } else if (event == Breath.Event.EXHALE) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.EXHALE.get(), 1.0F, 0.6F));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.EXHALE.holder(), 1.0F, 0.6F));
         }
     }
 

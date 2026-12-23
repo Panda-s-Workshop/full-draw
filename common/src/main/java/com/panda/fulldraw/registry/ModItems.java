@@ -18,6 +18,7 @@ import com.panda.fulldraw.logic.WeaponStats;
 import com.panda.fulldraw.platform.registry.DeferredItem;
 import com.panda.fulldraw.platform.registry.DeferredRegister;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ChargedProjectiles;
@@ -56,27 +57,27 @@ public final class ModItems {
 
     /** A wide cutting head: ×1.25 on bare flesh down to ×0.75 on plate, and the wound bleeds. */
     public static final DeferredItem<FullDrawArrowItem> BROADHEAD_ARROW = ITEMS.registerItem("broadhead_arrow",
-            p -> new FullDrawArrowItem(p, BroadheadArrow::new, BroadheadArrow::new, com.panda.fulldraw.logic.ArrowTraits.BROADHEAD, 2));
+            p -> new FullDrawArrowItem(p, BroadheadArrow::new, BroadheadArrow::new, com.panda.fulldraw.logic.ArrowTraits.BROADHEAD, 2), ModItems::dispensedAsArrow);
 
     /** An armour-piercing spike: ×0.8, but 60% of the armour doesn't count. */
     public static final DeferredItem<FullDrawArrowItem> BODKIN_ARROW = ITEMS.registerItem("bodkin_arrow",
-            p -> new FullDrawArrowItem(p, BodkinArrow::new, BodkinArrow::new, com.panda.fulldraw.logic.ArrowTraits.BODKIN, 1));
+            p -> new FullDrawArrowItem(p, BodkinArrow::new, BodkinArrow::new, com.panda.fulldraw.logic.ArrowTraits.BODKIN, 1), ModItems::dispensedAsArrow);
 
     /** A padded head: 1 damage, a hard shove, and the target's attack starts over. */
     public static final DeferredItem<FullDrawArrowItem> BLUNT_ARROW = ITEMS.registerItem("blunt_arrow",
-            p -> new FullDrawArrowItem(p, BluntArrow::new, BluntArrow::new, com.panda.fulldraw.logic.ArrowTraits.BLUNT, 3));
+            p -> new FullDrawArrowItem(p, BluntArrow::new, BluntArrow::new, com.panda.fulldraw.logic.ArrowTraits.BLUNT, 3), ModItems::dispensedAsArrow);
 
     /** A coil of rope behind a hook: hangs a rope where it strikes a wall or a ceiling. */
     public static final DeferredItem<FullDrawArrowItem> ROPE_ARROW = ITEMS.registerItem("rope_arrow",
-            p -> new FullDrawArrowItem(p, RopeArrow::new, RopeArrow::new, com.panda.fulldraw.logic.ArrowTraits.ROPE, 2, () -> new Object[] {com.panda.fulldraw.FullDrawConfig.clientRopeArrowLength()}));
+            p -> new FullDrawArrowItem(p, RopeArrow::new, RopeArrow::new, com.panda.fulldraw.logic.ArrowTraits.ROPE, 2, () -> new Object[] {com.panda.fulldraw.FullDrawConfig.clientRopeArrowLength()}), ModItems::dispensedAsArrow);
 
     /** A burning head: lights where it lands for 30 s, and the mobs around it glow. */
     public static final DeferredItem<FullDrawArrowItem> FLARE_ARROW = ITEMS.registerItem("flare_arrow",
-            p -> new FullDrawArrowItem(p, FlareArrow::new, FlareArrow::new, com.panda.fulldraw.logic.ArrowTraits.FLARE, 2));
+            p -> new FullDrawArrowItem(p, FlareArrow::new, FlareArrow::new, com.panda.fulldraw.logic.ArrowTraits.FLARE, 2), ModItems::dispensedAsArrow);
 
     /** A charge behind the head: it explodes where it strikes, blocks spared unless the server says otherwise. */
     public static final DeferredItem<FullDrawArrowItem> BLAST_ARROW = ITEMS.registerItem("blast_arrow",
-            p -> new FullDrawArrowItem(p, BlastArrow::new, BlastArrow::new, com.panda.fulldraw.logic.ArrowTraits.BLAST, 2, () -> new Object[0]));
+            p -> new FullDrawArrowItem(p, BlastArrow::new, BlastArrow::new, com.panda.fulldraw.logic.ArrowTraits.BLAST, 2, () -> new Object[0]), ModItems::dispensedAsArrow);
 
     /** Rope taken down from a Rope Arrow's column, to hang by hand: under a ledge, on a wall, or below more rope. */
     public static final DeferredItem<BlockItem> ROPE = ITEMS.registerSimpleBlockItem(ModBlocks.ROPE);
@@ -98,16 +99,21 @@ public final class ModItems {
             p -> p.rarity(net.minecraft.world.item.Rarity.RARE));
 
     public static final DeferredItem<Item> MARKSMAN_SPAWN_EGG = ITEMS.registerItem("marksman_spawn_egg", Item::new,
-            p -> p.spawnEgg(ModEntities.MARKSMAN.get()));
+            p -> p.spawns(ModEntities.MARKSMAN.get()));
 
     public static final DeferredItem<Item> BOG_LURKER_SPAWN_EGG = ITEMS.registerItem("bog_lurker_spawn_egg", Item::new,
-            p -> p.spawnEgg(ModEntities.BOG_LURKER.get()));
+            p -> p.spawns(ModEntities.BOG_LURKER.get()));
 
     public static final DeferredItem<Item> GALE_HARRIER_SPAWN_EGG = ITEMS.registerItem("gale_harrier_spawn_egg", Item::new,
-            p -> p.spawnEgg(ModEntities.GALE_HARRIER.get()));
+            p -> p.spawns(ModEntities.GALE_HARRIER.get()));
 
     public static final DeferredItem<Item> SHIELDBEARER_SPAWN_EGG = ITEMS.registerItem("shieldbearer_spawn_egg", Item::new,
-            p -> p.spawnEgg(ModEntities.SHIELDBEARER.get()));
+            p -> p.spawns(ModEntities.SHIELDBEARER.get()));
+
+    /** A dispenser fires it as it fires vanilla's arrows. */
+    private static Item.Properties dispensedAsArrow(Item.Properties p) {
+        return p.dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE);
+    }
 
     private ModItems() {}
 }

@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -100,11 +99,10 @@ final class WatchtowerGameTests {
 
         ChunkGenerator generator = access.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value()
                 .createWorldDimensions().get(LevelStem.OVERWORLD).orElseThrow().generator();
-        var noise = (NoiseBasedChunkGenerator) generator;
         List<String> report = new ArrayList<>();
         int cells = 0, total = 0;
         for (long seed = 1; seed <= 3; seed++) {
-            RandomState random = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
+            RandomState random = RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), seed, generator, level);
             int starts = 0;
             for (int gx = -3; gx <= 3; gx++) {
                 for (int gz = -3; gz <= 3; gz++) {
@@ -112,8 +110,8 @@ final class WatchtowerGameTests {
                     cells++;
                     var start = structure.value().generate(structure, Level.OVERWORLD, access, generator, generator.getBiomeSource(),
                             random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build()),
-                            random, server.getStructureTemplateManager(), seed, chunk, 0, level, biomes::contains);
-                    if (!start.isValid()) continue;
+                            random, server.getStructureTemplateManager(), seed, chunk, level, biomes::contains);
+                    if (start == null) continue;
                     starts++;
                     int levelled = start.getPieces().getFirst().getBoundingBox().minY() + 1;
                     if (levelled < generator.getSeaLevel()) bad.add("a start in " + chunk + " (seed " + seed + ") is levelled to " + levelled + ", below the sea");
@@ -129,16 +127,16 @@ final class WatchtowerGameTests {
         // a shore start that would be levelled a block below the sea, where the generator floods the cut, is refused;
         // one in an old-growth pine taiga is kept
         long harnessSeed = "shots".hashCode();
-        RandomState harness = RandomState.create(access.lookupOrThrow(Registries.NOISE), harnessSeed, noise.generatorSettings().value());
+        RandomState harness = RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), harnessSeed, generator, level);
         for (int[] spot : new int[][] {{-2295, -713, 0}, {-2115, 957, 1}}) {
             int cx = spot[0] >> 4, cz = spot[1] >> 4;
             var chunk = placement.getPotentialStructureChunk(harnessSeed, Math.floorDiv(cx, placement.spacing()) * placement.spacing(),
                     Math.floorDiv(cz, placement.spacing()) * placement.spacing());
             var start = structure.value().generate(structure, Level.OVERWORLD, access, generator, generator.getBiomeSource(),
                     harness.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build()),
-                    harness, server.getStructureTemplateManager(), harnessSeed, chunk, 0, level, biomes::contains);
+                    harness, server.getStructureTemplateManager(), harnessSeed, chunk, level, biomes::contains);
             boolean kept = spot[2] == 1;
-            if (start.isValid() != kept)
+            if ((start != null) != kept)
                 bad.add("the start in " + chunk + " near " + spot[0] + ", " + spot[1] + " should be " + (kept ? "kept" : "refused"));
         }
         if (!bad.isEmpty()) helper.fail("watchtower: " + bad);

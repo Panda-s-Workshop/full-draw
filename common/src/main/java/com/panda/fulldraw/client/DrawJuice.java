@@ -9,6 +9,7 @@ import com.panda.fulldraw.shot.Weapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 
@@ -42,12 +43,12 @@ public final class DrawJuice {
         WeaponStats stats = Weapons.stats(p.getUseItem());
         double fraction = ShotMath.drawFraction(p.getTicksUsingItem(), stats);
         while (creaks < CREAK_AT.length && fraction >= CREAK_AT[creaks]) {
-            play(mc, ModSounds.DRAW_CREAK.get(), CREAK_PITCH[creaks], 0.22F + 0.06F * creaks);
+            play(mc, ModSounds.DRAW_CREAK.holder(), CREAK_PITCH[creaks], 0.22F + 0.06F * creaks);
             creaks++;
         }
         double tremble = FocusClient.trembleNow(p);
         if (tremble > 0 && --strainIn <= 0) {
-            play(mc, ModSounds.STRAIN.get(), 0.55F + p.getRandom().nextFloat() * 0.15F, (float) (0.12 + 0.3 * tremble));
+            play(mc, ModSounds.STRAIN.holder(), 0.55F + p.getRandom().nextFloat() * 0.15F, (float) (0.12 + 0.3 * tremble));
             strainIn = Math.max(6, (int) Math.round(16 - 10 * tremble));
         }
     }
@@ -56,7 +57,7 @@ public final class DrawJuice {
     static void onRelease(LocalPlayer p, WeaponStats stats, int ticksHeld) {
         if (!FullDrawClientConfig.get().drawSounds()) return;
         double fraction = ShotMath.drawFraction(ticksHeld, stats);
-        play(Minecraft.getInstance(), ModSounds.TWANG.get(), twangPitch(stats), (float) (0.25 + 0.35 * fraction));
+        play(Minecraft.getInstance(), ModSounds.TWANG.holder(), twangPitch(stats), (float) (0.25 + 0.35 * fraction));
     }
 
     /** Light bows (a draw of 14 ticks or less) twang high, heavy ones (26 or more) low. */
@@ -77,7 +78,7 @@ public final class DrawJuice {
         return new float[] {amp * Mth.sin(t * 2.9F), amp * Mth.sin(t * 3.7F + 1.3F)};
     }
 
-    private static void play(Minecraft mc, SoundEvent sound, float pitch, float volume) {
+    private static void play(Minecraft mc, Holder<SoundEvent> sound, float pitch, float volume) {
         mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 }

@@ -9,18 +9,23 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The Fletching Table's screen: the four part slots, each empty one showing a faded part it takes (in turn, when it takes
@@ -61,8 +66,8 @@ public class FletchingScreen extends ItemCombinerScreen<FletchingMenu> {
      * nearest arrow's need, when the arrow is crossed out.
      */
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         long turn = net.minecraft.util.Util.getMillis() / CYCLE_MS;
         for (int slot = FletchingMenu.HEAD; slot <= FletchingMenu.EXTRA; slot++) {
             var s = menu.getSlot(slot);
@@ -70,7 +75,7 @@ public class FletchingScreen extends ItemCombinerScreen<FletchingMenu> {
             int x = leftPos + s.x, y = topPos + s.y;
             List<ItemStack> parts = ghosts.get(slot);
             if (parts.isEmpty()) {
-                g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, GHOST_U + 16 * slot, 0, 16, 16, 256, 256);
+                g.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, GHOST_U + 16 * slot, 0, 16, 16, 256, 256);
                 continue;
             }
             g.fakeItem(parts.get((int) (turn % parts.size())), x, y);
@@ -110,19 +115,30 @@ public class FletchingScreen extends ItemCombinerScreen<FletchingMenu> {
 
     @Override
     protected void extractErrorIcon(GuiGraphicsExtractor g, int left, int top) {
-        if (menu.hasRecipeError()) g.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR, left + ARROW_X - 2, top + ARROW_Y - 3, 28, 21);
+        if (menu.hasRecipeError()) g.blitSprite(GuiPipeline.TEXTURED, ERROR, left + ARROW_X - 2, top + ARROW_Y - 3, 28, 21);
+    }
+
+    /** The slots as vanilla's, with what an empty part slot takes as its tooltip. */
+    @Override
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : menu.slots)
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltipWithCustomEmpty(minecraft, this::emptySlotTooltip)));
+        setSlotWidgets(widgets);
+    }
+
+    @Nullable
+    private Tooltip emptySlotTooltip(Slot slot) {
+        return slot.index <= FletchingMenu.EXTRA && menu.getCarried().isEmpty() ? Tooltip.create(CommonComponents.joinLines(slotLines(slot.index))) : null;
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractTooltip(g, mouseX, mouseY);
-        List<Component> said;
-        if (menu.hasRecipeError() && isHovering(ARROW_X - 2, ARROW_Y - 3, 28, 21, mouseX, mouseY)) said = hintLines(menu.hints());
-        else if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty() && hoveredSlot.index <= FletchingMenu.EXTRA) said = slotLines(hoveredSlot.index);
-        else return;
+    public void extractContents(GuiGraphicsExtractor g) {
+        super.extractContents(g);
+        if (!menu.hasRecipeError() || !isHovering(ARROW_X - 2, ARROW_Y - 3, 28, 21, g.mouseX(), g.mouseY())) return;
         List<FormattedCharSequence> lines = new ArrayList<>();
-        for (Component line : said) lines.addAll(font.split(line, 200));
-        g.setTooltipForNextFrame(font, lines, mouseX, mouseY);
+        for (Component line : hintLines(menu.hints())) lines.addAll(font.split(line, 200));
+        g.setTooltipForNextFrame(font, lines, g.mouseX(), g.mouseY());
     }
 
     /**

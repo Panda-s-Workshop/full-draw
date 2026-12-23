@@ -282,7 +282,8 @@ final class ShotGameTests {
         var source = player.createCommandSourceStack().withPermission(net.minecraft.server.permissions.PermissionSet.NO_PERMISSIONS)
                 .withSuppressedOutput();
         try {
-            int result = helper.getLevel().getServer().getCommands().getDispatcher().execute("fulldraw stats", source);
+            int result = helper.getLevel().getServer().getCommands().parseBox()
+                    .parse("fulldraw stats", net.minecraft.commands.ParseContext.of(source)).unpack().executeAll(source, (context, success, value) -> {});
             if (result != 1) helper.fail("/fulldraw stats returned " + result + " for a player with no permissions");
             else helper.succeed();
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {

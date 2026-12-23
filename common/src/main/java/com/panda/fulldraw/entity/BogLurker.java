@@ -22,7 +22,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -76,7 +76,7 @@ public class BogLurker extends Mob implements Enemy {
         super(type, level);
         this.xpReward = 6;
         // it turns itself to what it watches; vanilla's look control would turn only the head, which it doesn't have apart
-        this.lookControl = new LookControl(this) {
+        this.lookControl = new StandardLookControl(this) {
             @Override
             public void tick() {
             }
@@ -361,7 +361,7 @@ public class BogLurker extends Mob implements Enemy {
      * tick. The water's drag on what it set last tick is taken back out first, so it holds the speeds it is given.
      */
     private void hold(Vec3 flat, double y, double turn) {
-        double vy = Mth.clamp((y - getY()) * 0.5, -LurkerRules.DEPTH_SPEED, LurkerRules.DEPTH_SPEED);
+        double vy = Math.clamp((y - getY()) * 0.5, -LurkerRules.DEPTH_SPEED, LurkerRules.DEPTH_SPEED);
         Vec3 want = new Vec3(flat.x, vy, flat.z);
         Vec3 now = getDeltaMovement().scale(1.0 / WATER_DRAG);
         setDeltaMovement(now.add(want.subtract(now).scale(turn)));

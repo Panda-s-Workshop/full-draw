@@ -320,7 +320,7 @@ public abstract class AbstractArrowMixin implements ShotHolder, RicochetBolt {
         net.minecraft.world.phys.Vec3 look = Entity.calculateViewVector(0.0F, living.getYHeadRot());
         net.minecraft.world.phys.Vec3 to = from.subtract(living.position());
         double angle = Math.acos(new net.minecraft.world.phys.Vec3(to.x, 0.0, to.z).normalize().dot(look));
-        return blocks.resolveBlockedDamage(source, damage, angle) > 0 ? shield : null;
+        return blocks.resolveBlockedDamage(source, damage, angle).orElse(0F) > 0 ? shield : null;
     }
 
     /** What vanilla would deal for the hit in progress (its crit bonus included). */

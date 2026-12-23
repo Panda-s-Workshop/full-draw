@@ -1,13 +1,14 @@
 package com.panda.fulldraw.block;
 
 import com.panda.fulldraw.FullDrawConfig;
+import com.panda.fulldraw.FullDrawMod;
 import com.panda.fulldraw.logic.ArrowTraits;
 import com.panda.fulldraw.registry.ModSounds;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -49,14 +50,8 @@ public class RopeBlock extends Block {
     private static final VoxelShape HANGING = Block.column(4.0, 0.0, 16.0);
     private static final Map<Direction, VoxelShape> ON_WALL = Shapes.rotateHorizontal(Block.box(6.0, 0.0, 1.0, 10.0, 16.0, 5.0));
 
-    /** Wool's sounds, with a lead's knot when a rope is tied. */
-    public static final SoundType SOUND = new SoundType(1.0F, 1.0F, SoundEvents.WOOL_BREAK, SoundEvents.WOOL_STEP, SoundEvents.WOOL_PLACE,
-            SoundEvents.WOOL_HIT, SoundEvents.WOOL_FALL) {
-        @Override
-        public SoundEvent getPlaceSound() {
-            return ModSounds.ROPE_PLACE.get();
-        }
-    };
+    /** Wool's sounds, with a lead's knot when a rope is tied: {@code data/fulldraw/block_sound_set/rope.json}. */
+    public static final ResourceKey<BlockSoundSet> SOUND = ResourceKey.create(Registries.BLOCK_SOUND_SET, FullDrawMod.id("rope"));
 
     public RopeBlock(Properties properties) {
         super(properties);

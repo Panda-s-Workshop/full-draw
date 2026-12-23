@@ -9,11 +9,10 @@ import com.panda.fulldraw.quiver.QuiverContents;
 import com.panda.fulldraw.quiver.Quivers;
 import com.panda.fulldraw.shot.Focus;
 import com.panda.fulldraw.shot.Weapons;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.panda.fulldraw.network.FullDrawNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -47,7 +46,7 @@ public final class ShotHud {
     private ShotHud() {}
 
     /** The draw ring: fills clockwise as the bow draws, glows gold while the Perfect window is open. */
-    public static void drawRing(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void drawRing(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
@@ -124,7 +123,7 @@ public final class ShotHud {
             mc.gui.hud.setOverlayMessage(Component.empty(), false);
             if (com.panda.fulldraw.FullDrawClientConfig.get().perfectChime()) {
                 mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        com.panda.fulldraw.registry.ModSounds.PERFECT_RELEASE.get(), 1.0F, 0.8F));
+                        com.panda.fulldraw.registry.ModSounds.PERFECT_RELEASE.holder(), 1.0F, 0.8F));
                 var bow = com.panda.fulldraw.shot.Shots.flashPoint(mc.player);
                 var random = mc.level.getRandom();
                 for (int i = 0; i < 2; i++)
@@ -160,7 +159,7 @@ public final class ShotHud {
      * them, dimmed. It keeps clear of where the offhand slot draws, and greys out while arrows held in a hand will fire
      * first.
      */
-    public static void drawQuiver(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void drawQuiver(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         FullDrawClientConfig.QuiverStrip place = FullDrawClientConfig.get().quiverStrip();
@@ -182,7 +181,7 @@ public final class ShotHud {
         int y = g.guiHeight() - 23;
         int n = contents.stacks().size();
         if (n == 0) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x0, y, SLOT_W, 24, 0x88FFFFFF);
+            g.blitSprite(GuiPipeline.TEXTURED, sprite, x0, y, SLOT_W, 24, 0x88FFFFFF);
             g.item(quiver, x0 + in, y + 4);
             g.fill(x0 + in, y + 4, x0 + in + 16, y + 20, 0x88000000);
             return;
@@ -191,7 +190,7 @@ public final class ShotHud {
             ItemStack stack = contents.stacks().get((contents.selected() + i) % n).create();
             int x = x0 + i * step;
             boolean dim = i > 0 || handFirst;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, SLOT_W, 24, dim ? 0xAAFFFFFF : 0xFFFFFFFF);
+            g.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, SLOT_W, 24, dim ? 0xAAFFFFFF : 0xFFFFFFFF);
             g.item(stack, x + in, y + 4);
             g.itemDecorations(mc.font, stack, x + in, y + 4);
             if (dim) g.fill(x + in, y + 4, x + in + 16, y + 20, i > 0 ? 0x77000000 : 0x99000000);
